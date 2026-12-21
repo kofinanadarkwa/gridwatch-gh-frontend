@@ -362,7 +362,7 @@
     $('#deleteAccountButton').hidden = isAdmin;
     $('#accountDeleteNotice').hidden = !isAdmin;
     $('#accountDeleteNotice').textContent = isAdmin
-      ? 'Administrator accounts cannot be deleted from this page. This safeguard protects the project’s moderation access. If an administrator account needs to be removed, arrange an admin handover with the project owner first. For standard accounts, deletion permanently removes the user profile, submitted reports, report confirmations and saved tips.'
+      ? 'Administrator accounts cannot be deleted from this page. This safeguard protects the project’s moderation access.'
       : '';
     $('#profileDialog').showModal();
     try {
