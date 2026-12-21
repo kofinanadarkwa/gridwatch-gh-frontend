@@ -202,6 +202,9 @@
     $('#adminRegisterPrompt').hidden = adminRegistering;
     $('#adminRegisterLink').onclick = () => openAuth('admin-register');
     $('#authError').textContent = '';
+    // Do not carry a previous session's password into a newly opened auth dialog.
+    $('#password').value = '';
+    $('#password').setAttribute('autocomplete', registering ? 'new-password' : 'current-password');
     $('#authDialog').showModal();
   }
 
@@ -221,6 +224,8 @@
       const data = await request('/auth/' + endpoint, { method: 'POST', body: JSON.stringify(payload) });
       state.token = data.token; state.user = data.user;
       localStorage.setItem('gridwatch_token', data.token);
+      // Clear the password input after authentication; the dialog stays in the DOM.
+      $('#password').value = '';
       $('#authDialog').close();
       updateAuthControls();
       loadTips();
@@ -253,6 +258,8 @@
     state.profileArea = '';
     state.adminReports = [];
     state.adminMetrics = null;
+    // Clear credentials retained by the hidden login form before the next sign-in.
+    $('#password').value = '';
     localStorage.removeItem('gridwatch_token');
     if ($('#profileDialog').open) $('#profileDialog').close();
     updateAuthControls();
