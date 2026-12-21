@@ -70,8 +70,15 @@
           <div class="form-field"><label for="advisoryContent">Notice</label><textarea id="advisoryContent" rows="4" required></textarea></div>
           <label class="admin-publish-option"><input id="advisoryPublish" type="checkbox" checked> Publish immediately</label>
           <p class="form-error" id="advisoryError" role="alert"></p>
-          <button class="button button-primary" type="submit" id="advisorySubmit">Publish advisory</button>
+          <div class="admin-advisory-form-actions">
+            <button class="button button-primary" type="submit" id="advisorySubmit">Publish advisory</button>
+            <button class="button button-outline" type="button" id="advisoryCancelEdit" hidden>Cancel editing</button>
+          </div>
         </form>
+      </div>
+      <div class="admin-subsection">
+        <div class="section-heading"><div><h3>Manage advisories</h3><p class="section-subtitle">Edit published notices or update saved drafts.</p></div></div>
+        <div id="adminAdvisoryList" class="admin-advisory-list"><div class="empty-state">Loading advisories…</div></div>
       </div>
     </section>
     <section class="cta-section" id="about"><div><p class="eyebrow">BETTER INFORMATION, STRONGER COMMUNITIES</p><h2>Your update can help a neighbour plan ahead.</h2><p>Share what you are experiencing. Every useful report makes the community feed more informative.</p></div><button class="button button-light" id="ctaReportButton">Post a power update →</button></section>
