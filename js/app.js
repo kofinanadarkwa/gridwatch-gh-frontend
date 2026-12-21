@@ -94,8 +94,66 @@
       const data = await request(`/auth/${registering ? 'register' : 'login'}`, { method: 'POST', body: JSON.stringify(payload) });
       state.token = data.token; state.user = data.user;
       localStorage.setItem('gridwatch_token', data.token);
-      $('#authDialog').close(); toast(registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.');
+      $('#authDialog').close();
+      updateAuthControls();
+      toast(registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.');
     } catch (error) { $('#authError').textContent = error.message; }
+  }
+
+  function updateAuthControls() {
+    const loggedIn = Boolean(state.token);
+    $('#profileButton').hidden = !loggedIn;
+    $('#loginButton').hidden = loggedIn;
+    $('#registerButton').hidden = loggedIn;
+  }
+
+  async function openProfile() {
+    if (!state.token) {
+      toast('Please log in to view your profile.');
+      openAuth('login');
+      return;
+    }
+
+    $('#profileError').textContent = '';
+    $('#profileDialog').showModal();
+    try {
+      const data = await request('/profile');
+      const profile = data.profile;
+      $('#profileFullName').value = profile.full_name || '';
+      $('#profileEmail').textContent = profile.email || '';
+      $('#profileCity').value = profile.city || '';
+      $('#profileNeighborhood').value = profile.neighborhood || '';
+      $('#profileBackupSetup').value = profile.backup_setup || 'none';
+      $('#profileBackupNotes').value = profile.backup_notes || '';
+    } catch (error) {
+      $('#profileError').textContent = error.message;
+    }
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    const saveButton = $('#profileSaveButton');
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving…';
+
+    const payload = {
+      fullName: $('#profileFullName').value.trim(),
+      city: $('#profileCity').value.trim(),
+      neighborhood: $('#profileNeighborhood').value.trim(),
+      backupSetup: $('#profileBackupSetup').value,
+      backupNotes: $('#profileBackupNotes').value.trim()
+    };
+
+    try {
+      await request('/profile', { method: 'PUT', body: JSON.stringify(payload) });
+      $('#profileDialog').close();
+      toast('Your profile has been updated.');
+    } catch (error) {
+      $('#profileError').textContent = error.message;
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = 'Save changes';
+    }
   }
 
   function openReport() {
@@ -134,7 +192,12 @@
   ['#reportButton', '#feedReportButton', '#ctaReportButton'].forEach(selector => $(selector).addEventListener('click', openReport));
   $('#authForm').addEventListener('submit', submitAuth);
   $('#reportForm').addEventListener('submit', submitReport);
+  $('#profileButton').addEventListener('click', openProfile);
+  $('#profileForm').addEventListener('submit', saveProfile);
   $('#year').textContent = new Date().getFullYear();
+
+  // Restore the profile entry point when a saved login token is present.
+  updateAuthControls();
 
   // Refresh the feed periodically so visitors do not have to reload the page.
   loadReports();
