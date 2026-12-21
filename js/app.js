@@ -1,7 +1,7 @@
 (() => {
   const API = (window.GRIDWATCH_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
   const $ = (selector) => document.querySelector(selector);
-  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], tips: [], bookmarkedTipIds: new Set(), authMode: 'register' };
+  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), authMode: 'register' };
   const statusLabels = { power_on: 'Power on', outage: 'Outage', low_voltage: 'Low voltage' };
 
   async function request(path, options = {}) {
@@ -62,6 +62,70 @@
       $('#snapshotTime').textContent = 'Updated just now';
     } catch (error) {
       $('#reportList').innerHTML = '<div class="empty-state">The API is not connected yet. Start the backend and database, then refresh.</div>';
+      console.warn(error.message);
+    }
+  }
+
+
+  function renderAreaSummaries() {
+    const query = $('#summarySearch').value.trim().toLowerCase();
+    const ownArea = state.profileArea.toLowerCase();
+    const areas = state.areaSummaries
+      .filter((area) => `${area.city} ${area.neighborhood}`.toLowerCase().includes(query))
+      .sort((a, b) => {
+        const aOwn = `${a.city} ${a.neighborhood}`.toLowerCase() === ownArea;
+        const bOwn = `${b.city} ${b.neighborhood}`.toLowerCase() === ownArea;
+        return Number(bOwn) - Number(aOwn);
+      });
+
+    $('#areaSummaryList').innerHTML = areas.length ? areas.map((area) => {
+      const isOwnArea = ownArea && `${area.city} ${area.neighborhood}`.toLowerCase() === ownArea;
+      return `<article class="area-summary-card ${isOwnArea ? 'is-your-area' : ''}">
+        <div class="area-summary-top"><span>${isOwnArea ? 'YOUR NEIGHBOURHOOD' : 'COMMUNITY AREA'}</span><small>${Number(area.report_count)} reports · 7 days</small></div>
+        <h3>${escapeHtml(area.neighborhood)}</h3><p>${escapeHtml(area.city)}</p>
+        <div class="area-counts"><span><b>${Number(area.outage_count)}</b> Outages</span><span><b>${Number(area.power_on_count)}</b> Power on</span><span><b>${Number(area.low_voltage_count)}</b> Low voltage</span></div>
+        <small class="area-updated">Latest update: ${escapeHtml(timeAgo(area.latest_reported_at))}</small>
+      </article>`;
+    }).join('') : '<div class="empty-state">No neighbourhood summaries match that search yet.</div>';
+  }
+
+  async function loadAreaSummaries() {
+    try {
+      const data = await request('/reports/areas/summary');
+      state.areaSummaries = data.areas || [];
+      renderAreaSummaries();
+    } catch (error) {
+      $('#areaSummaryList').innerHTML = '<div class="empty-state">Neighbourhood summaries could not be loaded. Please refresh.</div>';
+      console.warn(error.message);
+    }
+  }
+
+  async function loadProfileArea() {
+    if (!state.token) return;
+    try {
+      const data = await request('/profile');
+      const profile = data.profile || {};
+      state.profileArea = profile.city && profile.neighborhood
+        ? `${profile.city} ${profile.neighborhood}`
+        : '';
+      renderAreaSummaries();
+    } catch (error) {
+      // Public summaries remain available if a saved login has expired.
+      console.warn('Could not load the saved neighbourhood:', error.message);
+    }
+  }
+
+  async function loadAdvisories() {
+    try {
+      const data = await request('/advisories');
+      state.advisories = data.advisories || [];
+      $('#advisoryList').innerHTML = state.advisories.length ? state.advisories.map((item) => `
+        <article class="advisory-card">
+          <div class="advisory-card-top"><span>${escapeHtml(String(item.category || 'community').replace(/[-_]/g, ' ').toUpperCase())}</span><small>${escapeHtml(timeAgo(item.created_at))}</small></div>
+          <h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.content)}</p>
+        </article>`).join('') : '<div class="empty-state">There are no published advisories at the moment. Check back for community notices.</div>';
+    } catch (error) {
+      $('#advisoryList').innerHTML = '<div class="empty-state">Community advisories could not be loaded. Please refresh.</div>';
       console.warn(error.message);
     }
   }
@@ -150,6 +214,7 @@
       $('#authDialog').close();
       updateAuthControls();
       loadTips();
+      loadProfileArea();
       toast(registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.');
     } catch (error) { $('#authError').textContent = error.message; }
   }
@@ -244,6 +309,7 @@
     if (bookmark) toggleTipBookmark(bookmark.dataset.bookmark);
   });
   ['#areaSearch', '#statusFilter', '#recencyFilter'].forEach(selector => $(selector).addEventListener('input', renderReports));
+  $('#summarySearch').addEventListener('input', renderAreaSummaries);
   ['#loginButton', '#registerButton'].forEach(selector => $(selector).addEventListener('click', () => openAuth(selector === '#loginButton' ? 'login' : 'register')));
   ['#reportButton', '#feedReportButton', '#ctaReportButton'].forEach(selector => $(selector).addEventListener('click', openReport));
   $('#authForm').addEventListener('submit', submitAuth);
@@ -257,6 +323,9 @@
 
   // Refresh the feed periodically so visitors do not have to reload the page.
   loadReports();
+  loadAreaSummaries();
+  loadAdvisories();
+  loadProfileArea();
   loadTips();
   window.setInterval(loadReports, 60000);
 })();
