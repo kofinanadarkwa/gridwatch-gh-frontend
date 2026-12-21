@@ -1,7 +1,7 @@
 (() => {
   const API = (window.GRIDWATCH_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
   const $ = (selector) => document.querySelector(selector);
-  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), authMode: 'register', adminReports: [], adminMetrics: null };
+  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), tipCategory: '', authMode: 'register', adminReports: [], adminMetrics: null };
   const statusLabels = { power_on: 'Power on', outage: 'Outage', low_voltage: 'Low voltage' };
 
   async function request(path, options = {}) {
@@ -133,7 +133,10 @@
   function renderTips() {
     const container = $('#tipsList');
     if (!container) return;
-    container.innerHTML = state.tips.length ? state.tips.map((tip) => {
+    const visibleTips = state.tips.filter((tip) =>
+      !state.tipCategory || tip.category === state.tipCategory
+    );
+    container.innerHTML = visibleTips.length ? visibleTips.map((tip) => {
       const saved = state.bookmarkedTipIds.has(Number(tip.id));
       const category = String(tip.category || 'COMMUNITY GUIDE').replace(/[-_]/g, ' ').toUpperCase();
       return '<article class="tip-card">' +
@@ -143,7 +146,7 @@
         '<p>' + escapeHtml(tip.content) + '</p>' +
         '<button class="tip-save-button" type="button" data-bookmark="' + Number(tip.id) + '" aria-pressed="' + saved + '">' +
         (saved ? '★ Saved' : '☆ Save tip') + '</button></article>';
-    }).join('') : '<div class="empty-state">No tips are available yet. Check back soon.</div>';
+    }).join('') : '<div class="empty-state">No guides are available in this category yet.</div>';
   }
 
   async function loadTips() {
@@ -412,6 +415,10 @@
   });
   ['#areaSearch', '#statusFilter', '#recencyFilter'].forEach(selector => $(selector).addEventListener('input', renderReports));
   $('#summarySearch').addEventListener('input', renderAreaSummaries);
+  $('#tipCategoryFilter').addEventListener('change', (event) => {
+    state.tipCategory = event.target.value;
+    renderTips();
+  });
   ['#loginButton', '#registerButton'].forEach(selector => $(selector).addEventListener('click', () => openAuth(selector === '#loginButton' ? 'login' : 'register')));
   ['#reportButton', '#feedReportButton', '#ctaReportButton'].forEach(selector => $(selector).addEventListener('click', openReport));
   $('#authForm').addEventListener('submit', submitAuth);
