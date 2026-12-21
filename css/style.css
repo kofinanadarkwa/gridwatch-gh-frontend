@@ -5,3 +5,23 @@
 /* A compact secondary action keeps the guide content as the focus. */
 .tip-save-button { margin-top: 16px; padding: 8px 12px; border: 1px solid var(--border, #dce4df); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 .tip-save-button:hover, .tip-save-button[aria-pressed="true"] { border-color: currentColor; }
+
+
+/* Area summaries keep the user's own location visible without hiding other areas. */
+.area-summary-search{max-width:520px;margin:0 0 18px}
+.area-summary-grid,.advisory-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.area-summary-card,.advisory-card{padding:20px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.area-summary-card.is-your-area{border-color:#78b895;box-shadow:0 0 0 2px #147d5910}
+.area-summary-top,.advisory-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.area-summary-top span,.advisory-card-top span{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--green)}
+.area-summary-top small,.advisory-card-top small,.area-updated{font-size:10px;color:var(--muted)}
+.area-summary-card h3,.advisory-card h3{font-family:Manrope,sans-serif;font-size:17px;margin:0 0 4px}
+.area-summary-card>p{font-size:11px;color:var(--muted);margin:0 0 17px}
+.area-counts{display:flex;flex-wrap:wrap;gap:12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.area-counts span{font-size:10px;color:var(--muted)}
+.area-counts b{display:block;font-size:17px;color:var(--ink);margin-bottom:3px}
+.area-updated{display:block;margin-top:12px}
+.advisories-section{padding-top:20px}
+.advisory-card p{font-size:12px;line-height:1.7;color:var(--muted);margin:10px 0 0;white-space:pre-line}
+@media(max-width:850px){.area-summary-grid,.advisory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.area-summary-grid,.advisory-grid{grid-template-columns:1fr}}
