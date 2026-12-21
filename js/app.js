@@ -1,7 +1,7 @@
 (() => {
   const API = (window.GRIDWATCH_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
   const $ = (selector) => document.querySelector(selector);
-  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), authMode: 'register' };
+  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), authMode: 'register', adminReports: [], adminMetrics: null };
   const statusLabels = { power_on: 'Power on', outage: 'Outage', low_voltage: 'Low voltage' };
 
   async function request(path, options = {}) {
@@ -221,9 +221,106 @@
 
   function updateAuthControls() {
     const loggedIn = Boolean(state.token);
+    const isAdmin = loggedIn && state.user?.role === 'admin';
+    $('#adminNavLink').hidden = !isAdmin;
+    $('#admin').hidden = !isAdmin;
+    if (isAdmin) loadAdminDashboard();
     $('#profileButton').hidden = !loggedIn;
     $('#loginButton').hidden = loggedIn;
     $('#registerButton').hidden = loggedIn;
+  }
+
+  async function restoreSession() {
+    if (!state.token) { updateAuthControls(); return; }
+    try {
+      const data = await request('/auth/me');
+      state.user = data.user;
+    } catch (error) {
+      // An expired token must not leave administrator controls visible.
+      state.token = null;
+      state.user = null;
+      localStorage.removeItem('gridwatch_token');
+      console.warn('Saved session could not be restored:', error.message);
+    }
+    updateAuthControls();
+  }
+
+  async function loadAdminDashboard() {
+    if (state.user?.role !== 'admin') return;
+    try {
+      const [metricsData, reportsData] = await Promise.all([
+        request('/admin/metrics'),
+        request('/admin/reports')
+      ]);
+      state.adminMetrics = metricsData.metrics || {};
+      state.adminReports = reportsData.reports || [];
+      renderAdminDashboard();
+    } catch (error) {
+      $('#adminMetrics').innerHTML = '<div class="empty-state">Admin data could not be loaded. Check your administrator access and refresh.</div>';
+      $('#adminReportList').innerHTML = '';
+      console.warn('Admin dashboard:', error.message);
+    }
+  }
+
+  function renderAdminDashboard() {
+    const metrics = state.adminMetrics || {};
+    $('#adminMetrics').innerHTML = [
+      ['Visible reports', metrics.total_reports],
+      ['Outage areas · 24h', metrics.active_outage_areas],
+      ['Registered users', metrics.registered_users]
+    ].map(([label, value]) => `<article class="admin-metric"><span>${escapeHtml(label)}</span><strong>${Number(value || 0)}</strong></article>`).join('');
+
+    $('#adminReportList').innerHTML = state.adminReports.length ? state.adminReports.map((report) => {
+      const status = statusLabels[report.status] || report.status;
+      const moderationState = report.is_removed ? 'Removed from public feed' : (report.is_verified ? 'Verified' : 'Awaiting verification');
+      return `<article class="admin-report-card ${report.is_removed ? 'is-removed' : ''}">
+        <div class="admin-report-main">
+          <div><span class="status-pill pill-${escapeHtml(report.status)}">${escapeHtml(status)}</span><span class="admin-state">${moderationState}</span></div>
+          <h4>${escapeHtml(report.neighborhood)}, ${escapeHtml(report.city)}</h4>
+          <p>${escapeHtml(report.notes || report.estimated_duration || 'No additional notes provided.')}</p>
+          <small>Submitted by ${escapeHtml(report.reporter || 'Community member')} · ${escapeHtml(timeAgo(report.reported_at))} · ${Number(report.confirmation_count || 0)} confirmations</small>
+        </div>
+        <div class="admin-report-actions">
+          <button class="button button-outline" type="button" data-admin-verify="${Number(report.id)}" data-next="${!report.is_verified}" ${report.is_removed ? 'disabled' : ''}>${report.is_verified ? 'Unverify' : 'Verify'}</button>
+          ${report.is_removed
+            ? `<button class="button button-outline" type="button" data-admin-remove="${Number(report.id)}" data-next="false">Restore</button>`
+            : `<button class="button button-danger" type="button" data-admin-remove="${Number(report.id)}" data-next="true">Remove</button>`}
+        </div>
+      </article>`;
+    }).join('') : '<div class="empty-state">No community reports have been submitted yet.</div>';
+  }
+
+  async function moderateReport(id, field, value) {
+    try {
+      await request('/admin/reports/' + id, { method: 'PATCH', body: JSON.stringify({ [field]: value }) });
+      toast(field === 'isVerified' ? (value ? 'Report verified.' : 'Verification removed.') : (value ? 'Report removed from the public feed.' : 'Report restored.'));
+      await Promise.all([loadAdminDashboard(), loadReports(), loadAreaSummaries()]);
+    } catch (error) { toast(error.message); }
+  }
+
+  async function publishAdvisory(event) {
+    event.preventDefault();
+    const button = $('#advisorySubmit');
+    button.disabled = true;
+    button.textContent = 'Publishing…';
+    $('#advisoryError').textContent = '';
+    try {
+      await request('/admin/advisories', { method: 'POST', body: JSON.stringify({
+        title: $('#advisoryTitle').value.trim(),
+        category: $('#advisoryCategory').value,
+        content: $('#advisoryContent').value.trim(),
+        isPublished: $('#advisoryPublish').checked
+      }) });
+      $('#advisoryForm').reset();
+      $('#advisoryPublish').checked = true;
+      await loadAdvisories();
+      toast('Advisory saved successfully.');
+    } catch (error) {
+      $('#advisoryError').textContent = error.message;
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Publish advisory';
+    }
   }
 
   async function openProfile() {
@@ -308,6 +405,10 @@
     if (confirm) confirmReport(confirm.dataset.confirm);
     const bookmark = event.target.closest('[data-bookmark]');
     if (bookmark) toggleTipBookmark(bookmark.dataset.bookmark);
+    const verify = event.target.closest('[data-admin-verify]');
+    if (verify) moderateReport(verify.dataset.adminVerify, 'isVerified', verify.dataset.next === 'true');
+    const remove = event.target.closest('[data-admin-remove]');
+    if (remove) moderateReport(remove.dataset.adminRemove, 'isRemoved', remove.dataset.next === 'true');
   });
   ['#areaSearch', '#statusFilter', '#recencyFilter'].forEach(selector => $(selector).addEventListener('input', renderReports));
   $('#summarySearch').addEventListener('input', renderAreaSummaries);
@@ -317,10 +418,13 @@
   $('#reportForm').addEventListener('submit', submitReport);
   $('#profileButton').addEventListener('click', openProfile);
   $('#profileForm').addEventListener('submit', saveProfile);
+  $('#advisoryForm').addEventListener('submit', publishAdvisory);
+  $('#adminRefreshButton').addEventListener('click', loadAdminDashboard);
   $('#year').textContent = new Date().getFullYear();
 
   // Restore the profile entry point when a saved login token is present.
   updateAuthControls();
+  restoreSession();
 
   // Refresh the feed periodically so visitors do not have to reload the page.
   loadReports();
