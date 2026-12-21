@@ -1,7 +1,7 @@
 (() => {
   const API = (window.GRIDWATCH_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
   const $ = (selector) => document.querySelector(selector);
-  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), tipCategory: '', authMode: 'register', adminReports: [], adminMetrics: null };
+  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), tipCategory: '', authMode: 'register', adminReports: [], adminMetrics: null, adminAdvisories: [], editingAdvisoryId: null };
   // Keep the values loaded from the server so opening the dialog is not mistaken for a save.
   let profileSnapshot = null;
   const statusLabels = { power_on: 'Power on', outage: 'Outage', low_voltage: 'Low voltage' };
@@ -286,12 +286,14 @@
   async function loadAdminDashboard() {
     if (state.user?.role !== 'admin') return;
     try {
-      const [metricsData, reportsData] = await Promise.all([
+      const [metricsData, reportsData, advisoriesData] = await Promise.all([
         request('/admin/metrics'),
-        request('/admin/reports')
+        request('/admin/reports'),
+        request('/admin/advisories')
       ]);
       state.adminMetrics = metricsData.metrics || {};
       state.adminReports = reportsData.reports || [];
+      state.adminAdvisories = advisoriesData.advisories || [];
       renderAdminDashboard();
     } catch (error) {
       $('#adminMetrics').innerHTML = '<div class="empty-state">Admin data could not be loaded. Check your administrator access and refresh.</div>';
@@ -326,6 +328,20 @@
         </div>
       </article>`;
     }).join('') : '<div class="empty-state">No community reports have been submitted yet.</div>';
+
+    $('#adminAdvisoryList').innerHTML = state.adminAdvisories.length
+      ? state.adminAdvisories.map((item) => `
+        <article class="admin-advisory-card">
+          <div class="admin-advisory-main">
+            <div><span class="advisory-admin-category">${escapeHtml(String(item.category || 'community').replace(/[-_]/g, ' ').toUpperCase())}</span><span class="admin-state">${item.is_published ? 'Published' : 'Draft'}</span></div>
+            <h4>${escapeHtml(item.title)}</h4>
+            <p>${escapeHtml(item.content)}</p>
+          </div>
+          <div class="admin-advisory-actions">
+            <button class="button button-outline" type="button" data-edit-advisory="${Number(item.id)}">Edit</button>
+          </div>
+        </article>`).join('')
+      : '<div class="empty-state">No advisories have been created yet.</div>';
   }
 
   async function moderateReport(id, field, value) {
@@ -339,26 +355,54 @@
   async function publishAdvisory(event) {
     event.preventDefault();
     const button = $('#advisorySubmit');
+    const isEditing = state.editingAdvisoryId !== null;
     button.disabled = true;
-    button.textContent = 'Publishing…';
+    button.textContent = isEditing ? 'Saving…' : 'Publishing…';
     $('#advisoryError').textContent = '';
+    const payload = {
+      title: $('#advisoryTitle').value.trim(),
+      category: $('#advisoryCategory').value,
+      content: $('#advisoryContent').value.trim(),
+      isPublished: $('#advisoryPublish').checked
+    };
     try {
-      await request('/admin/advisories', { method: 'POST', body: JSON.stringify({
-        title: $('#advisoryTitle').value.trim(),
-        category: $('#advisoryCategory').value,
-        content: $('#advisoryContent').value.trim(),
-        isPublished: $('#advisoryPublish').checked
-      }) });
-      $('#advisoryForm').reset();
-      $('#advisoryPublish').checked = true;
-      await loadAdvisories();
-      toast('Advisory saved successfully.');
+      await request(isEditing ? `/admin/advisories/${state.editingAdvisoryId}` : '/admin/advisories', {
+        method: isEditing ? 'PUT' : 'POST',
+        body: JSON.stringify(payload)
+      });
+      resetAdvisoryForm();
+      await Promise.all([loadAdvisories(), loadAdminDashboard()]);
+      toast(isEditing ? 'Advisory updated successfully.' : 'Advisory published successfully.');
     } catch (error) {
       $('#advisoryError').textContent = error.message;
     } finally {
       button.disabled = false;
-      button.textContent = 'Publish advisory';
+      button.textContent = state.editingAdvisoryId === null ? 'Publish advisory' : 'Save changes';
     }
+  }
+
+  function resetAdvisoryForm() {
+    state.editingAdvisoryId = null;
+    $('#advisoryForm').reset();
+    $('#advisoryPublish').checked = true;
+    $('#advisorySubmit').textContent = 'Publish advisory';
+    $('#advisoryCancelEdit').hidden = true;
+    $('#advisoryError').textContent = '';
+  }
+
+  function editAdvisory(id) {
+    const advisory = state.adminAdvisories.find((item) => Number(item.id) === Number(id));
+    if (!advisory) return;
+    state.editingAdvisoryId = Number(advisory.id);
+    $('#advisoryTitle').value = advisory.title || '';
+    $('#advisoryCategory').value = advisory.category || 'community';
+    $('#advisoryContent').value = advisory.content || '';
+    $('#advisoryPublish').checked = Boolean(advisory.is_published);
+    $('#advisorySubmit').textContent = 'Save changes';
+    $('#advisoryCancelEdit').hidden = false;
+    $('#advisoryError').textContent = '';
+    $('#advisoryTitle').focus();
+    $('#advisoryForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   async function openProfile() {
@@ -519,6 +563,8 @@
     if (verify) moderateReport(verify.dataset.adminVerify, 'isVerified', verify.dataset.next === 'true');
     const remove = event.target.closest('[data-admin-remove]');
     if (remove) moderateReport(remove.dataset.adminRemove, 'isRemoved', remove.dataset.next === 'true');
+    const editAdvisoryButton = event.target.closest('[data-edit-advisory]');
+    if (editAdvisoryButton) editAdvisory(editAdvisoryButton.dataset.editAdvisory);
   });
   ['#areaSearch', '#statusFilter', '#recencyFilter'].forEach(selector => $(selector).addEventListener('input', renderReports));
   $('#summarySearch').addEventListener('input', renderAreaSummaries);
@@ -535,6 +581,7 @@
   $('#profileForm').addEventListener('submit', saveProfile);
   $('#deleteAccountButton').addEventListener('click', deleteAccount);
   $('#advisoryForm').addEventListener('submit', publishAdvisory);
+  $('#advisoryCancelEdit').addEventListener('click', resetAdvisoryForm);
   $('#adminRefreshButton').addEventListener('click', loadAdminDashboard);
   $('#year').textContent = new Date().getFullYear();
 
