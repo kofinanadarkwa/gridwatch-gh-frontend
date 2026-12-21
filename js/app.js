@@ -194,9 +194,6 @@
     $('#authEyebrow').textContent = adminRegistering ? 'ADMINISTRATOR ACCESS' : (registering ? 'WELCOME TO GRIDWATCH' : 'GOOD TO SEE YOU AGAIN');
     $('#nameField').hidden = !registering;
     $('#profileFields').hidden = !registering;
-    $('#adminCodeField').hidden = !adminRegistering;
-    $('#adminCode').required = adminRegistering;
-    $('#adminCode').value = '';
     $('#authSubmit').textContent = adminRegistering ? 'Register as admin' : (registering ? 'Create account' : 'Log in');
     $('#authSwitch').innerHTML = registering ? 'Already a member? <button type="button" id="switchAuth">Log in</button>' : 'New to GridWatch? <button type="button" id="switchAuth">Create an account</button>';
     $('#switchAuth').addEventListener('click', () => openAuth(registering ? 'login' : 'register'), { once: true });
@@ -217,7 +214,6 @@
       neighborhood: $('#neighborhood').value.trim(),
       backupSetup: $('#backupSetup').value
     });
-    if (adminRegistering) payload.adminCode = $('#adminCode').value;
     const endpoint = adminRegistering ? 'register-admin' : (registering ? 'register' : 'login');
     try {
       const data = await request('/auth/' + endpoint, { method: 'POST', body: JSON.stringify(payload) });
@@ -227,7 +223,7 @@
       updateAuthControls();
       loadTips();
       loadProfileArea();
-      toast(adminRegistering ? 'Administrator account created. Welcome to GridWatch!' : (registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.'));
+      toast(adminRegistering ? 'First administrator account created. Welcome to GridWatch!' : (registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.'));
     } catch (error) { $('#authError').textContent = error.message; }
   }
 
