@@ -371,6 +371,39 @@
     }
   }
 
+  async function deleteAccount() {
+    const confirmed = window.confirm(
+      'Permanently delete your GridWatch account? Your profile, submitted reports, confirmations and saved tips will also be deleted. This cannot be undone.'
+    );
+    if (!confirmed) return;
+
+    const button = $('#deleteAccountButton');
+    button.disabled = true;
+    button.textContent = 'Deleting account…';
+    $('#profileError').textContent = '';
+
+    try {
+      await request('/profile/account', { method: 'DELETE' });
+      // The deleted account's token is no longer useful, so clear all local
+      // account state and return the visitor to the public community view.
+      state.token = null;
+      state.user = null;
+      state.bookmarkedTipIds.clear();
+      state.profileArea = '';
+      state.adminReports = [];
+      state.adminMetrics = null;
+      localStorage.removeItem('gridwatch_token');
+      $('#profileDialog').close();
+      updateAuthControls();
+      await Promise.all([loadTips(), loadReports(), loadAreaSummaries()]);
+      toast('Your account has been permanently deleted.');
+    } catch (error) {
+      $('#profileError').textContent = error.message;
+      button.disabled = false;
+      button.textContent = 'Delete my account';
+    }
+  }
+
   async function saveProfile(event) {
     event.preventDefault();
     const saveButton = $('#profileSaveButton');
@@ -448,6 +481,7 @@
   $('#profileButton').addEventListener('click', openProfile);
   $('#logoutButton').addEventListener('click', logoutUser);
   $('#profileForm').addEventListener('submit', saveProfile);
+  $('#deleteAccountButton').addEventListener('click', deleteAccount);
   $('#advisoryForm').addEventListener('submit', publishAdvisory);
   $('#adminRefreshButton').addEventListener('click', loadAdminDashboard);
   $('#year').textContent = new Date().getFullYear();
