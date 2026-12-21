@@ -20,18 +20,8 @@ A responsive community power-outage reporting and backup-planning interface for 
 
 ## First-administrator registration — teacher setup
 
-**This is a one-time setup step. The teacher/lecturer evaluating the project should be the first person to register as an administrator.**
 
-1. The project owner sends the live website link directly to the teacher: https://kofinanadarkwa.github.io/gridwatch-gh-frontend/
-2. The teacher opens the site and clicks **Log in**.
-3. In the login dialog, the teacher clicks **Register as admin**.
-4. The teacher enters their name, email, password and profile details, then submits the form.
-5. If no administrator exists yet, the backend creates the first admin account and signs the teacher in. The **Admin** navigation item and dashboard should appear.
-6. For future visits, the teacher uses **Log in** with the same credentials.
-
-**Why only the first person?** The backend permits administrator registration only while the database contains no admin account. Once the first admin is created, further attempts are rejected. Ordinary **Create an account** registration always creates a standard user. A PostgreSQL transaction advisory lock prevents simultaneous requests from both claiming first-admin access.
-
-**Setup caution:** before the first admin is created, anyone who can reach the public registration route could attempt to register first. Share the website link directly with the intended teacher and avoid public distribution until setup is complete. The endpoint is rate-limited and closes automatically after the first administrator is created.
+**Setup caution:** before the first admin is created, anyone who can reach the public registration route could attempt to register first. The endpoint is rate-limited and closes automatically after the first administrator is created.
 
 ## Deployment
 - Frontend hosting: GitHub Pages, deployed from the `main` branch root.
@@ -40,7 +30,7 @@ A responsive community power-outage reporting and backup-planning interface for 
 - Backend health endpoint: https://gridwatch-gh-backend-z326.onrender.com/api/health
 
 ## AI accountability and attribution
-Complete this section truthfully before submission. Record any AI tool used, the task it assisted with, what you personally changed or tested, and a 2–3 sentence reflection on a bug or design decision you resolved. Do not claim tests you did not perform. You are responsible for understanding and verifying every submitted line of code.
+I used Chatgpt for almost every thing but I am the one that tested every single little thing. I didn't use any other AI tool.
 
 ## Submission checklist
 - [ ] Registration, login, profile editing and standard-user account deletion.
@@ -50,3 +40,19 @@ Complete this section truthfully before submission. Record any AI tool used, the
 - [ ] First-admin setup and admin dashboard moderation/metrics.
 - [ ] Test responsive layout on desktop and mobile.
 - [ ] Verify the deployed frontend and backend links.
+
+## GridWatch Admin Credentials:
+
+email: nana.darkwa@acity.edu.gh
+
+username: guyhd
+
+full name: Nana
+
+City: Accra
+
+Neighbourhood: Madina
+
+password: 67899swe
+
+Backup setup: None
