@@ -2,6 +2,8 @@
   const API = (window.GRIDWATCH_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
   const $ = (selector) => document.querySelector(selector);
   const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], areaSummaries: [], advisories: [], profileArea: '', tips: [], bookmarkedTipIds: new Set(), tipCategory: '', authMode: 'register', adminReports: [], adminMetrics: null };
+  // Keep the values loaded from the server so opening the dialog is not mistaken for a save.
+  let profileSnapshot = null;
   const statusLabels = { power_on: 'Power on', outage: 'Outage', low_voltage: 'Low voltage' };
 
   async function request(path, options = {}) {
@@ -356,6 +358,11 @@
     }
 
     $('#profileError').textContent = '';
+    // Clear any earlier notification so it cannot look like opening the profile caused a save.
+    $('#toast').classList.remove('show');
+    $('#toast').textContent = '';
+    profileSnapshot = null;
+    $('#profileSaveButton').disabled = true;
     // Admin accounts are protected from self-deletion to avoid losing the
     // only moderation account and locking the project owner out.
     const isAdmin = state.user?.role === 'admin';
@@ -374,8 +381,11 @@
       $('#profileNeighborhood').value = profile.neighborhood || '';
       $('#profileBackupSetup').value = profile.backup_setup || 'none';
       $('#profileBackupNotes').value = profile.backup_notes || '';
+      profileSnapshot = readProfileForm();
     } catch (error) {
       $('#profileError').textContent = error.message;
+    } finally {
+      $('#profileSaveButton').disabled = false;
     }
   }
 
@@ -412,22 +422,33 @@
     }
   }
 
-  async function saveProfile(event) {
-    event.preventDefault();
-    const saveButton = $('#profileSaveButton');
-    saveButton.disabled = true;
-    saveButton.textContent = 'Saving…';
-
-    const payload = {
+  function readProfileForm() {
+    return {
       fullName: $('#profileFullName').value.trim(),
       city: $('#profileCity').value.trim(),
       neighborhood: $('#profileNeighborhood').value.trim(),
       backupSetup: $('#profileBackupSetup').value,
       backupNotes: $('#profileBackupNotes').value.trim()
     };
+  }
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    const saveButton = $('#profileSaveButton');
+    const payload = readProfileForm();
+
+    // Close quietly when nothing changed; no update request or success toast is needed.
+    if (profileSnapshot && JSON.stringify(payload) === JSON.stringify(profileSnapshot)) {
+      $('#profileDialog').close();
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = 'Saving…';
 
     try {
       await request('/profile', { method: 'PUT', body: JSON.stringify(payload) });
+      profileSnapshot = payload;
       $('#profileDialog').close();
       toast('Your profile has been updated.');
     } catch (error) {
