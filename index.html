@@ -16,7 +16,7 @@
   <header class="site-header">
     <a class="brand" href="#" aria-label="GridWatch GH home"><span class="brand-mark">⚡</span><span>GridWatch<span class="brand-gh"> GH</span></span></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#feed">Power feed</a><a href="#tips">Energy tips</a><a href="#about">About</a>
+      <a href="#feed">Power feed</a><a href="#areas">Area summary</a><a href="#advisories">Advisories</a><a href="#tips">Energy tips</a>
     </nav>
     <div class="header-actions"><button class="button button-quiet" id="profileButton" hidden>My profile</button><button class="button button-quiet" id="loginButton">Log in</button><button class="button button-primary" id="registerButton">Join community</button></div>
   </header>
@@ -46,6 +46,16 @@
         <select id="recencyFilter" aria-label="Filter by recency"><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option><option value="all">Any time</option></select>
       </div>
       <div id="reportList" class="report-grid"><div class="empty-state">Loading community reports…</div></div>
+    </section>
+
+    <section class="section area-summary-section" id="areas">
+      <div class="section-heading"><div><p class="eyebrow">YOUR COMMUNITY AT A GLANCE</p><h2>Neighbourhood power summary</h2><p class="section-subtitle">A seven-day snapshot of reports from every neighbourhood.</p></div></div>
+      <label class="search-field area-summary-search"><span>⌕</span><input id="summarySearch" type="search" placeholder="Find a city or neighbourhood" aria-label="Search neighbourhood summaries"></label>
+      <div id="areaSummaryList" class="area-summary-grid"><div class="empty-state">Loading neighbourhood summaries…</div></div>
+    </section>
+    <section class="section advisories-section" id="advisories">
+      <div class="section-heading"><div><p class="eyebrow">COMMUNITY NOTICES</p><h2>Advisories &amp; alerts</h2><p class="section-subtitle">Important updates published by GridWatch administrators.</p></div></div>
+      <div id="advisoryList" class="advisory-grid"><div class="empty-state">Loading community advisories…</div></div>
     </section>
     <section class="tips-section" id="tips"><div class="section-heading"><div><p class="eyebrow">POWER SMARTER</p><h2>Small habits. Safer power.</h2><p class="section-subtitle">Simple ways to protect your appliances and make backup power last.</p></div></div><div class="tips-grid" id="tipsList"><div class="empty-state">Loading energy tips…</div></div></section>
     <section class="cta-section" id="about"><div><p class="eyebrow">BETTER INFORMATION, STRONGER COMMUNITIES</p><h2>Your update can help a neighbour plan ahead.</h2><p>Share what you are experiencing. Every useful report makes the community feed more informative.</p></div><button class="button button-light" id="ctaReportButton">Post a power update →</button></section>
