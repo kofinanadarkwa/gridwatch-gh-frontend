@@ -231,6 +231,23 @@
     $('#profileButton').hidden = !loggedIn;
     $('#loginButton').hidden = loggedIn;
     $('#registerButton').hidden = loggedIn;
+    $('#logoutButton').hidden = !loggedIn;
+  }
+
+  function logoutUser() {
+    // Clear both the in-memory session and its persisted token so a refresh stays logged out.
+    state.token = null;
+    state.user = null;
+    state.bookmarkedTipIds.clear();
+    state.profileArea = '';
+    state.adminReports = [];
+    state.adminMetrics = null;
+    localStorage.removeItem('gridwatch_token');
+    if ($('#profileDialog').open) $('#profileDialog').close();
+    updateAuthControls();
+    loadTips();
+    renderAreaSummaries();
+    toast('You have been logged out.');
   }
 
   async function restoreSession() {
@@ -424,6 +441,7 @@
   $('#authForm').addEventListener('submit', submitAuth);
   $('#reportForm').addEventListener('submit', submitReport);
   $('#profileButton').addEventListener('click', openProfile);
+  $('#logoutButton').addEventListener('click', logoutUser);
   $('#profileForm').addEventListener('submit', saveProfile);
   $('#advisoryForm').addEventListener('submit', publishAdvisory);
   $('#adminRefreshButton').addEventListener('click', loadAdminDashboard);
