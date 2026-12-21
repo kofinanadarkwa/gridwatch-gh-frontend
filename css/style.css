@@ -57,3 +57,9 @@
 .tip-filters select{min-width:190px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:11px 13px;color:#52615a;font-size:12px}
 .tip-card .tip-save-button{display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:560px){.tip-filters{align-items:stretch;flex-direction:column;gap:7px}.tip-filters select{width:100%}}
+
+
+/* Keep the irreversible account action visually separate from profile editing. */
+.account-delete{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.account-delete p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 10px}
+.account-delete .button-danger{margin-top:0}
