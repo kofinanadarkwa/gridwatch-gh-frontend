@@ -356,6 +356,9 @@
     }
 
     $('#profileError').textContent = '';
+    // Admin accounts are protected from self-deletion to avoid losing the
+    // only moderation account and locking the project owner out.
+    $('#deleteAccountButton').hidden = state.user?.role === 'admin';
     $('#profileDialog').showModal();
     try {
       const data = await request('/profile');
