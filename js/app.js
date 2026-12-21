@@ -201,7 +201,7 @@
     $('#authSwitch').innerHTML = registering ? 'Already a member? <button type="button" id="switchAuth">Log in</button>' : 'New to GridWatch? <button type="button" id="switchAuth">Create an account</button>';
     $('#switchAuth').addEventListener('click', () => openAuth(registering ? 'login' : 'register'), { once: true });
     $('#adminRegisterPrompt').hidden = adminRegistering;
-    $('#adminRegisterLink').addEventListener('click', () => openAuth('admin-register'), { once: true });
+    $('#adminRegisterLink').onclick = () => openAuth('admin-register');
     $('#authError').textContent = '';
     $('#authDialog').showModal();
   }
