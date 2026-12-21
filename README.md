@@ -5,7 +5,7 @@ A responsive community power outage and backup-planning interface for Ghana. Bui
 ## Features
 - Community power status feed with area, status and recency filters.
 - Standard user registration, login and profile editing.
-- Admin registration from the login dialog using a server-verified registration code.
+- First-administrator setup from the login dialog; later admin setup attempts are blocked by the backend.
 - Power status reporting and report confirmations.
 - Neighbourhood power summaries and published community advisories.
 - Energy tips with category filtering and saved bookmarks.
@@ -16,18 +16,17 @@ A responsive community power outage and backup-planning interface for Ghana. Bui
 1. Clone this repository.
 2. Open `js/config.js` and set `API_BASE_URL` to your backend API URL.
 3. Run the backend and PostgreSQL database (see the backend repository README).
-4. Configure `ADMIN_REGISTRATION_CODE` on the backend. The code must never be placed in this frontend repository.
 5. Serve this folder using a local static server, for example VS Code Live Server.
 6. Open the local server URL in your browser.
 
-## Register as an administrator
-1. Ask the project owner for the admin registration code.
-2. On the website, click **Log in**.
-3. Choose **Register as admin** in the sign-in dialog.
-4. Enter your name, email, password, profile details and the registration code.
-5. After successful registration, you are signed in. The **Admin** navigation link and dashboard should appear.
+## Register as the first administrator
 
-The normal **Join community** form creates a standard user account only. The admin code is validated by the backend and is not stored in this frontend. For this assignment, the project owner should share the code privately with the lecturer.
+1. Open the website and click **Log in**.
+2. Choose **Register as admin** in the sign-in dialog.
+3. Enter the intended administrator's name, email, password and profile details. No code or private message is required.
+4. The backend creates an administrator only if no admin account exists yet. After the first admin is created, this setup option will no longer work; the administrator should use the normal **Log in** form.
+
+The first-admin setup is open until someone completes it. The project owner should coordinate with the lecturer to ensure the intended person creates the first admin account soon after deployment.
 
 ## Deployment
 - Frontend: GitHub Pages, deployed from the `main` branch root.
