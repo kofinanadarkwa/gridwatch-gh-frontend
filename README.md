@@ -16,17 +16,23 @@ A responsive community power outage and backup-planning interface for Ghana. Bui
 1. Clone this repository.
 2. Open `js/config.js` and set `API_BASE_URL` to your backend API URL.
 3. Run the backend and PostgreSQL database (see the backend repository README).
-5. Serve this folder using a local static server, for example VS Code Live Server.
+4. Serve this folder using a local static server, for example VS Code Live Server.
 6. Open the local server URL in your browser.
 
-## Register as the first administrator
+## First-administrator registration — teacher setup
 
-1. Open the website and click **Log in**.
-2. Choose **Register as admin** in the sign-in dialog.
-3. Enter the intended administrator's name, email, password and profile details. No code or private message is required.
-4. The backend creates an administrator only if no admin account exists yet. After the first admin is created, this setup option will no longer work; the administrator should use the normal **Log in** form.
+**This is a one-time setup step. The teacher/lecturer who will evaluate the project should be the first person to register as an administrator.**
 
-The first-admin setup is open until someone completes it. The project owner should coordinate with the lecturer to ensure the intended person creates the first admin account soon after deployment.
+1. The project owner sends the live website link directly to the teacher: https://kofinanadarkwa.github.io/gridwatch-gh-frontend/
+2. The teacher opens the site and clicks **Log in**.
+3. In the login dialog, the teacher clicks **Register as admin**.
+4. The teacher enters their name, email, password and profile details, then submits the form.
+5. If no administrator exists yet, the backend creates the first admin account and signs the teacher in. The **Admin** navigation item and dashboard should appear.
+6. After that, the teacher should use **Log in** for future visits.
+
+**Why only the first person?** The backend permits admin registration only while the database contains no admin account. Once the first admin is created, later attempts are rejected. Ordinary **Create an account** registration always creates a standard user and cannot be used to gain admin access. A database transaction lock protects the first-admin check from simultaneous registration attempts.
+
+**Keep the link limited during setup:** until the teacher has registered, the first-admin route is open to whoever can reach the website. The project owner should therefore share the URL directly with the teacher only and avoid public posts or wider distribution until setup is complete. Once the teacher has registered, the first-admin route is closed automatically.
 
 ## Deployment
 - Frontend: GitHub Pages, deployed from the `main` branch root.
