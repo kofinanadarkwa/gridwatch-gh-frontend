@@ -226,7 +226,11 @@
       loadTips();
       loadProfileArea();
       toast(adminRegistering ? 'First administrator account created. Welcome to GridWatch!' : (registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.'));
-    } catch (error) { $('#authError').textContent = error.message; }
+    } catch (error) {
+      $('#authError').textContent = state.authMode === 'login'
+        ? 'Incorrect email or password. If you previously deleted your account or are new to GridWatch, choose “Create an account” below to register.'
+        : error.message;
+    }
   }
 
   function updateAuthControls() {
