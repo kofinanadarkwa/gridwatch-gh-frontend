@@ -4,7 +4,7 @@ A responsive community power outage and backup-planning interface for Ghana. Bui
 
 ## Features
 - Community power status feed with area, status and recency filters.
-- Standard user registration, login and profile editing.
+- Standard user registration, login, profile editing and permanent account deletion from the profile dialog (with a confirmation prompt).
 - First-administrator setup from the login dialog; later admin setup attempts are blocked by the backend.
 - Power status reporting and report confirmations.
 - Neighbourhood power summaries and published community advisories.
@@ -44,7 +44,7 @@ A responsive community power outage and backup-planning interface for Ghana. Bui
 Complete this section truthfully before submission. Record any AI tool used, the task it assisted with, what you personally changed or tested, and a 2–3 sentence reflection on a bug or design decision you resolved. Do not claim tests you did not perform. You are responsible for understanding and verifying every submitted line of code.
 
 ## Feature checklist
-- [ ] Registration, login and profile editing.
+- [ ] Registration, login, profile editing and standard-user account deletion.
 - [ ] Create, search and filter outage reports.
 - [ ] Neighbourhood power summaries and community advisories.
 - [ ] Confirm recent reports.
