@@ -24,6 +24,9 @@
     if (seconds < 86400) return `${Math.floor(seconds / 3600)} hr ago`;
     return `${Math.floor(seconds / 86400)} days ago`;
   }
+
+  // Report text comes from public submissions. Escape it before inserting it
+  // into the report-card template so a submitted name or note cannot add HTML.
   function escapeHtml(value = '') {
     return String(value).replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
   }
@@ -80,10 +83,7 @@
   async function submitAuth(event) {
     event.preventDefault();
     const registering = state.authMode === 'register';
-    const payload = {
-      email: $('#email').value.trim(),
-      password: $('#password').value
-    };
+    const payload = { email: $('#email').value.trim(), password: $('#password').value };
     if (registering) Object.assign(payload, {
       fullName: $('#fullName').value.trim(),
       city: $('#city').value.trim(),
@@ -135,6 +135,8 @@
   $('#authForm').addEventListener('submit', submitAuth);
   $('#reportForm').addEventListener('submit', submitReport);
   $('#year').textContent = new Date().getFullYear();
+
+  // Refresh the feed periodically so visitors do not have to reload the page.
   loadReports();
   window.setInterval(loadReports, 60000);
 })();
