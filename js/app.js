@@ -1,7 +1,7 @@
 (() => {
   const API = (window.GRIDWATCH_CONFIG?.API_BASE_URL || '').replace(/\/$/, '');
   const $ = (selector) => document.querySelector(selector);
-  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], authMode: 'register' };
+  const state = { token: localStorage.getItem('gridwatch_token'), user: null, reports: [], tips: [], bookmarkedTipIds: new Set(), authMode: 'register' };
   const statusLabels = { power_on: 'Power on', outage: 'Outage', low_voltage: 'Low voltage' };
 
   async function request(path, options = {}) {
@@ -66,6 +66,59 @@
     }
   }
 
+  function renderTips() {
+    const container = $('#tipsList');
+    if (!container) return;
+    container.innerHTML = state.tips.length ? state.tips.map((tip) => {
+      const saved = state.bookmarkedTipIds.has(Number(tip.id));
+      const category = String(tip.category || 'COMMUNITY GUIDE').replace(/[-_]/g, ' ').toUpperCase();
+      return '<article class="tip-card">' +
+        '<span class="tip-icon" aria-hidden="true">✦</span>' +
+        '<p class="tip-category">' + escapeHtml(category) + '</p>' +
+        '<h3>' + escapeHtml(tip.title) + '</h3>' +
+        '<p>' + escapeHtml(tip.content) + '</p>' +
+        '<button class="tip-save-button" type="button" data-bookmark="' + Number(tip.id) + '" aria-pressed="' + saved + '">' +
+        (saved ? '★ Saved' : '☆ Save tip') + '</button></article>';
+    }).join('') : '<div class="empty-state">No tips are available yet. Check back soon.</div>';
+  }
+
+  async function loadTips() {
+    try {
+      const data = await request('/tips');
+      state.tips = data.tips || [];
+      state.bookmarkedTipIds = new Set();
+      if (state.token) {
+        try {
+          const savedData = await request('/tips/bookmarks');
+          state.bookmarkedTipIds = new Set((savedData.bookmarks || []).map((tip) => Number(tip.id)));
+        } catch (error) {
+          // Keep public guides visible even if the optional saved-list request fails.
+          console.warn('Could not load saved tips:', error.message);
+        }
+      }
+      renderTips();
+    } catch (error) {
+      $('#tipsList').innerHTML = '<div class="empty-state">Energy tips could not be loaded. Please refresh the page.</div>';
+      console.warn(error.message);
+    }
+  }
+
+  async function toggleTipBookmark(id) {
+    if (!state.token) {
+      toast('Log in to save tips to your account.');
+      openAuth('login');
+      return;
+    }
+    const alreadySaved = state.bookmarkedTipIds.has(Number(id));
+    try {
+      await request('/tips/' + id + '/bookmark', { method: alreadySaved ? 'DELETE' : 'POST' });
+      if (alreadySaved) state.bookmarkedTipIds.delete(Number(id));
+      else state.bookmarkedTipIds.add(Number(id));
+      renderTips();
+      toast(alreadySaved ? 'Tip removed from your saved list.' : 'Tip saved to your profile.');
+    } catch (error) { toast(error.message); }
+  }
+
   function openAuth(mode) {
     state.authMode = mode;
     const registering = mode === 'register';
@@ -96,6 +149,7 @@
       localStorage.setItem('gridwatch_token', data.token);
       $('#authDialog').close();
       updateAuthControls();
+      loadTips();
       toast(registering ? 'Account created. Welcome to GridWatch!' : 'You are now logged in.');
     } catch (error) { $('#authError').textContent = error.message; }
   }
@@ -186,6 +240,8 @@
   document.addEventListener('click', (event) => {
     const confirm = event.target.closest('[data-confirm]');
     if (confirm) confirmReport(confirm.dataset.confirm);
+    const bookmark = event.target.closest('[data-bookmark]');
+    if (bookmark) toggleTipBookmark(bookmark.dataset.bookmark);
   });
   ['#areaSearch', '#statusFilter', '#recencyFilter'].forEach(selector => $(selector).addEventListener('input', renderReports));
   ['#loginButton', '#registerButton'].forEach(selector => $(selector).addEventListener('click', () => openAuth(selector === '#loginButton' ? 'login' : 'register')));
@@ -201,5 +257,6 @@
 
   // Refresh the feed periodically so visitors do not have to reload the page.
   loadReports();
+  loadTips();
   window.setInterval(loadReports, 60000);
 })();
