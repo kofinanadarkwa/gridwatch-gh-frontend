@@ -358,7 +358,12 @@
     $('#profileError').textContent = '';
     // Admin accounts are protected from self-deletion to avoid losing the
     // only moderation account and locking the project owner out.
-    $('#deleteAccountButton').hidden = state.user?.role === 'admin';
+    const isAdmin = state.user?.role === 'admin';
+    $('#deleteAccountButton').hidden = isAdmin;
+    $('#accountDeleteNotice').hidden = !isAdmin;
+    $('#accountDeleteNotice').textContent = isAdmin
+      ? 'Administrator accounts cannot be deleted from this page. This safeguard protects the project’s moderation access. If an administrator account needs to be removed, arrange an admin handover with the project owner first. For standard accounts, deletion permanently removes the user profile, submitted reports, report confirmations and saved tips.'
+      : '';
     $('#profileDialog').showModal();
     try {
       const data = await request('/profile');
@@ -462,6 +467,11 @@
   }
 
   document.addEventListener('click', (event) => {
+    const closeButton = event.target.closest('.modal-close');
+    if (closeButton) {
+      closeButton.closest('dialog')?.close();
+      return;
+    }
     const confirm = event.target.closest('[data-confirm]');
     if (confirm) confirmReport(confirm.dataset.confirm);
     const bookmark = event.target.closest('[data-bookmark]');
