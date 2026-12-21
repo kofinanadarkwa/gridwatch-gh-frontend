@@ -63,3 +63,15 @@
 .account-delete{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
 .account-delete p{font-size:11px;line-height:1.6;color:var(--muted);margin:0 0 10px}
 .account-delete .button-danger{margin-top:0}
+
+
+/* Admin advisory management keeps edit actions beside the notice being changed. */
+.admin-advisory-list{display:grid;gap:10px}
+.admin-advisory-card{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:18px;background:#fff;border:1px solid var(--line);border-radius:11px}
+.admin-advisory-main{min-width:0}
+.admin-advisory-main h4{font-family:Manrope,sans-serif;font-size:15px;margin:10px 0 6px}
+.admin-advisory-main p{font-size:12px;line-height:1.7;color:var(--muted);margin:0;white-space:pre-line}
+.advisory-admin-category{font-size:9px;font-weight:800;letter-spacing:1px;color:var(--green)}
+.admin-advisory-actions{display:flex;gap:8px;flex-shrink:0}
+.admin-advisory-form-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+@media(max-width:700px){.admin-advisory-card{flex-direction:column}.admin-advisory-actions{width:100%}.admin-advisory-actions .button{flex:1}}
