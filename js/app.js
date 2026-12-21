@@ -494,8 +494,15 @@
 
   async function confirmReport(id) {
     if (!state.token) { toast('Log in to confirm a community report.'); openAuth('login'); return; }
-    try { await request(`/reports/${id}/confirm`, { method: 'POST' }); toast('Thanks for confirming this report.'); await loadReports(); }
-    catch (error) { toast(error.message); }
+    try {
+      const data = await request(`/reports/${id}/confirm`, { method: 'POST' });
+      // Only show the thank-you message after the API confirms a new insert.
+      toast(data.message || 'Thanks for confirming this report.');
+      await loadReports();
+    } catch (error) {
+      // A duplicate confirmation is returned as HTTP 409 with a clear message.
+      toast(error.message);
+    }
   }
 
   document.addEventListener('click', (event) => {
