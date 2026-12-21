@@ -293,6 +293,7 @@
       await request('/reports', { method: 'POST', body: JSON.stringify(payload) });
       $('#reportDialog').close(); $('#reportForm').reset(); toast('Your update has been shared. Thank you!');
       await loadReports();
+      await loadAreaSummaries();
     } catch (error) { $('#reportError').textContent = error.message; }
   }
 
@@ -327,5 +328,5 @@
   loadAdvisories();
   loadProfileArea();
   loadTips();
-  window.setInterval(loadReports, 60000);
+  window.setInterval(() => { loadReports(); loadAreaSummaries(); }, 60000);
 })();
