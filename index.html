@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GridWatch GH helps Ghanaian communities share power status updates and practical backup energy tips.">
+  <title>GridWatch GH — Community Power Watch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/config.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="GridWatch GH home"><span class="brand-mark">⚡</span><span>GridWatch<span class="brand-gh"> GH</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#feed">Power feed</a><a href="#tips">Energy tips</a><a href="#about">About</a>
+    </nav>
+    <div class="header-actions"><button class="button button-quiet" id="loginButton">Log in</button><button class="button button-primary" id="registerButton">Join community</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> COMMUNITY POWER WATCH</p>
+        <h1>Know your area's power status. <span>Plan your day.</span></h1>
+        <p class="hero-description">Real-time community updates and practical backup-power advice to help homes, students and businesses stay one step ahead.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#feed">Explore power updates <span aria-hidden="true">→</span></a><button class="button button-outline" id="reportButton">Report an outage</button></div>
+        <div class="hero-note"><span class="avatar-stack"><i>EA</i><i>MK</i><i>+</i></span><span>Community-powered updates from across Ghana</span></div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-top"><span class="live-dot"></span><span>COMMUNITY SNAPSHOT</span><span class="panel-time" id="snapshotTime">Just now</span></div>
+        <div class="snapshot-number"><strong id="activeAreas">—</strong><span>areas reporting outages</span></div>
+        <div class="mini-status"><span class="status-dot status-on"></span><div><b>Power on</b><small>Community status reports</small></div><strong class="status-count" id="powerOnCount">—</strong></div>
+        <div class="mini-status"><span class="status-dot status-out"></span><div><b>Outage</b><small>Community status reports</small></div><strong class="status-count" id="outageCount">—</strong></div>
+        <div class="mini-status"><span class="status-dot status-low"></span><div><b>Low voltage</b><small>Community status reports</small></div><strong class="status-count" id="lowVoltageCount">—</strong></div>
+        <p class="snapshot-foot">Reports are community submitted and may require confirmation.</p>
+      </div>
+    </section>
+    <section class="section feed-section" id="feed">
+      <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY PULSE</p><h2>Latest power updates</h2><p class="section-subtitle">See what's happening around your neighbourhood.</p></div><button class="button button-primary" id="feedReportButton">＋ Share an update</button></div>
+      <div class="filters">
+        <label class="search-field"><span>⌕</span><input id="areaSearch" type="search" placeholder="Search city or neighbourhood" aria-label="Search area"></label>
+        <select id="statusFilter" aria-label="Filter by power status"><option value="">All statuses</option><option value="power_on">Power on</option><option value="outage">Outage</option><option value="low_voltage">Low voltage</option></select>
+        <select id="recencyFilter" aria-label="Filter by recency"><option value="24">Last 24 hours</option><option value="72">Last 3 days</option><option value="168">Last 7 days</option><option value="all">Any time</option></select>
+      </div>
+      <div id="reportList" class="report-grid"><div class="empty-state">Loading community reports…</div></div>
+    </section>
+    <section class="tips-section" id="tips"><div class="section-heading"><div><p class="eyebrow">POWER SMARTER</p><h2>Small habits. Safer power.</h2><p class="section-subtitle">Simple ways to protect your appliances and make backup power last.</p></div></div><div class="tips-grid">
+      <article class="tip-card"><span class="tip-icon">↯</span><p class="tip-category">APPLIANCE SAFETY</p><h3>Guard against voltage swings</h3><p>Use appropriately rated surge and voltage protection for sensitive electronics. Disconnect non-essential devices during severe fluctuations.</p></article>
+      <article class="tip-card"><span class="tip-icon">◒</span><p class="tip-category">ENERGY SAVING</p><h3>Prioritise essential loads</h3><p>Know your inverter's capacity. Run essential appliances first and avoid connecting more load than your system is designed to handle.</p></article>
+      <article class="tip-card"><span class="tip-icon">▤</span><p class="tip-category">BATTERY CARE</p><h3>Look after your batteries</h3><p>Follow the manufacturer's charging guidance, keep terminals clean and provide suitable ventilation for your backup system.</p></article>
+    </div></section>
+    <section class="cta-section" id="about"><div><p class="eyebrow">BETTER INFORMATION, STRONGER COMMUNITIES</p><h2>Your update can help a neighbour plan ahead.</h2><p>Share what you are experiencing. Every useful report makes the community feed more informative.</p></div><button class="button button-light" id="ctaReportButton">Post a power update →</button></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">⚡</span><span>GridWatch<span class="brand-gh"> GH</span></span></a><span>Community-powered. Ghana-focused.</span><span>© <span id="year"></span> GridWatch GH</span></footer>
+  <dialog id="authDialog" class="modal"><form id="authForm" method="dialog"><button class="modal-close" value="cancel" aria-label="Close">×</button><p class="eyebrow" id="authEyebrow">WELCOME TO GRIDWATCH</p><h2 id="authTitle">Join the community</h2><div id="nameField" class="form-field"><label for="fullName">Full name</label><input id="fullName" name="fullName" autocomplete="name"></div><div class="form-field"><label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" required></div><div class="form-field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required></div><div id="profileFields"><div class="form-field"><label for="city">City</label><input id="city" name="city" placeholder="e.g. Accra"></div><div class="form-field"><label for="neighborhood">Neighbourhood</label><input id="neighborhood" name="neighborhood" placeholder="e.g. Madina"></div><div class="form-field"><label for="backupSetup">Backup setup</label><select id="backupSetup" name="backupSetup"><option value="none">None</option><option value="inverter">Inverter</option><option value="solar">Solar</option><option value="power_bank">Power bank</option><option value="generator">Generator</option><option value="other">Other</option></select></div></div><p class="form-error" id="authError" role="alert"></p><button class="button button-primary button-full" id="authSubmit" value="submit">Create account</button><p class="modal-switch" id="authSwitch">Already a member? <button type="button" id="switchAuth">Log in</button></p></form></dialog>
+  <dialog id="reportDialog" class="modal"><form id="reportForm" method="dialog"><button class="modal-close" value="cancel" aria-label="Close">×</button><p class="eyebrow">COMMUNITY POWER FEED</p><h2>Share a power update</h2><div class="form-field"><label for="reportCity">City</label><input id="reportCity" required placeholder="e.g. Accra"></div><div class="form-field"><label for="reportNeighborhood">Neighbourhood</label><input id="reportNeighborhood" required placeholder="e.g. East Legon"></div><div class="form-field"><label for="reportStatus">Current status</label><select id="reportStatus"><option value="power_on">Power on</option><option value="outage">Outage</option><option value="low_voltage">Low voltage / fluctuating</option></select></div><div class="form-field"><label for="reportDuration">Estimated duration (optional)</label><input id="reportDuration" placeholder="e.g. Since 2:30 PM"></div><div class="form-field"><label for="reportNotes">Additional notes (optional)</label><textarea id="reportNotes" rows="3" placeholder="What should neighbours know?"></textarea></div><p class="form-error" id="reportError" role="alert"></p><button class="button button-primary button-full" value="submit">Publish update</button></form></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
