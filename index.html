@@ -92,6 +92,10 @@
       <div class="form-field"><label for="profileBackupNotes">Backup system notes (optional)</label><textarea id="profileBackupNotes" name="backupNotes" rows="3" placeholder="Add details such as battery capacity or appliances you support."></textarea></div>
       <p class="form-error" id="profileError" role="alert"></p>
       <button class="button button-primary button-full" id="profileSaveButton" value="submit">Save changes</button>
+      <div class="account-delete">
+        <p>Deleting your account permanently removes your profile, reports, confirmations and saved tips. This cannot be undone.</p>
+        <button class="button button-danger button-full" id="deleteAccountButton" type="button">Delete my account</button>
+      </div>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
