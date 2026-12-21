@@ -16,7 +16,7 @@
   <header class="site-header">
     <a class="brand" href="#" aria-label="GridWatch GH home"><span class="brand-mark">⚡</span><span>GridWatch<span class="brand-gh"> GH</span></span></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#feed">Power feed</a><a href="#areas">Area summary</a><a href="#advisories">Advisories</a><a href="#tips">Energy tips</a>
+      <a href="#feed">Power feed</a><a href="#areas">Area summary</a><a href="#advisories">Advisories</a><a href="#tips">Energy tips</a><a href="#admin" id="adminNavLink" hidden>Admin</a>
     </nav>
     <div class="header-actions"><button class="button button-quiet" id="profileButton" hidden>My profile</button><button class="button button-quiet" id="loginButton">Log in</button><button class="button button-primary" id="registerButton">Join community</button></div>
   </header>
@@ -58,6 +58,22 @@
       <div id="advisoryList" class="advisory-grid"><div class="empty-state">Loading community advisories…</div></div>
     </section>
     <section class="tips-section" id="tips"><div class="section-heading"><div><p class="eyebrow">POWER SMARTER</p><h2>Small habits. Safer power.</h2><p class="section-subtitle">Simple ways to protect your appliances and make backup power last.</p></div></div><div class="tips-grid" id="tipsList"><div class="empty-state">Loading energy tips…</div></div></section>
+
+    <section class="section admin-section" id="admin" hidden>
+      <div class="section-heading"><div><p class="eyebrow">ADMINISTRATION</p><h2>Community control room</h2><p class="section-subtitle">Review reports and keep community notices up to date.</p></div><button class="button button-outline" id="adminRefreshButton" type="button">Refresh dashboard</button></div>
+      <div class="admin-metrics" id="adminMetrics"><div class="empty-state">Loading admin metrics…</div></div>
+      <div class="admin-subsection"><div class="section-heading"><div><h3>Report moderation</h3><p class="section-subtitle">Verify accurate reports, remove spam, or restore a report.</p></div></div><div id="adminReportList" class="admin-report-list"><div class="empty-state">Loading reports…</div></div></div>
+      <div class="admin-subsection"><div class="section-heading"><div><h3>Publish an advisory</h3><p class="section-subtitle">Published notices appear in the public Advisories section.</p></div></div>
+        <form id="advisoryForm" class="admin-advisory-form">
+          <div class="form-field"><label for="advisoryTitle">Title</label><input id="advisoryTitle" maxlength="160" required></div>
+          <div class="form-field"><label for="advisoryCategory">Category</label><select id="advisoryCategory"><option value="safety">Safety</option><option value="power-update">Power update</option><option value="energy-saving">Energy saving</option><option value="community">Community</option></select></div>
+          <div class="form-field"><label for="advisoryContent">Notice</label><textarea id="advisoryContent" rows="4" required></textarea></div>
+          <label class="admin-publish-option"><input id="advisoryPublish" type="checkbox" checked> Publish immediately</label>
+          <p class="form-error" id="advisoryError" role="alert"></p>
+          <button class="button button-primary" type="submit" id="advisorySubmit">Publish advisory</button>
+        </form>
+      </div>
+    </section>
     <section class="cta-section" id="about"><div><p class="eyebrow">BETTER INFORMATION, STRONGER COMMUNITIES</p><h2>Your update can help a neighbour plan ahead.</h2><p>Share what you are experiencing. Every useful report makes the community feed more informative.</p></div><button class="button button-light" id="ctaReportButton">Post a power update →</button></section>
   </main>
   <footer><a class="brand" href="#"><span class="brand-mark">⚡</span><span>GridWatch<span class="brand-gh"> GH</span></span></a><span>Community-powered. Ghana-focused.</span><span>© <span id="year"></span> GridWatch GH</span></footer>
